@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
 import "../styles/FileList.css";
 import DocumentPreview from "./DocumentPreview";
 
@@ -15,12 +14,16 @@ function FileList() {
     // Fetch uploaded documents
     const fetchFiles = async () => {
         try {
-            setLoading(true);
 
-            const response = await axios.get(API_URL);
+            const response = await fetch(API_URL);
 
-            // Sort newest uploaded files first
-            const sortedFiles = [...response.data.files].sort(
+if (!response.ok) {
+    throw new Error("Failed to fetch documents");
+}
+
+const data = await response.json();
+
+const sortedFiles = [...data.files].sort(
                 (a, b) =>
                     new Date(b.uploadDate).getTime() -
                     new Date(a.uploadDate).getTime()
@@ -37,9 +40,48 @@ function FileList() {
         }
     };
 
-    useEffect(() => {
-        fetchFiles();
-    }, []);
+useEffect(() => {
+    let ignore = false;
+
+    const loadInitialFiles = async () => {
+        try {
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch documents");
+            }
+
+            const data = await response.json();
+
+            const sortedFiles = [...data.files].sort(
+                (a, b) =>
+                    new Date(b.uploadDate).getTime() -
+                    new Date(a.uploadDate).getTime()
+            );
+
+            if (!ignore) {
+                setFiles(sortedFiles);
+                setError("");
+            }
+        } catch (err) {
+            console.error("Error fetching files:", err);
+
+            if (!ignore) {
+                setError("Unable to load documents. Please try again.");
+            }
+        } finally {
+            if (!ignore) {
+                setLoading(false);
+            }
+        }
+    };
+
+    loadInitialFiles();
+
+    return () => {
+        ignore = true;
+    };
+}, []);
 
     // Format file size
     const formatFileSize = (bytes) => {
@@ -74,9 +116,16 @@ function FileList() {
         if (!confirmed) return;
 
         try {
-            await axios.delete(
-                `${API_URL}/${encodeURIComponent(filename)}`
-            );
+            const response = await fetch(
+    `${API_URL}/${encodeURIComponent(filename)}`,
+    {
+        method: "DELETE",
+    }
+);
+
+if (!response.ok) {
+    throw new Error("Failed to delete document");
+}
 
             alert("Document deleted successfully.");
 

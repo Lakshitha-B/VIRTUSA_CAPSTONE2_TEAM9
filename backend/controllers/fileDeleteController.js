@@ -50,9 +50,29 @@ export const deleteFile = (req, res) => {
         }
 
         // Delete the document
-        fs.unlinkSync(filePath);
+// Delete the physical document
+fs.unlinkSync(filePath);
 
-        return res.status(200).json({
+// Remove the document's metadata
+const metadataPath = path.join(UPLOADS_DIR, "file-metadata.json");
+
+if (fs.existsSync(metadataPath)) {
+    const metadata = JSON.parse(
+        fs.readFileSync(metadataPath, "utf-8")
+    );
+
+    if (metadata[filename]) {
+        delete metadata[filename];
+
+        fs.writeFileSync(
+            metadataPath,
+            JSON.stringify(metadata, null, 2),
+            "utf-8"
+        );
+    }
+}
+
+return res.status(200).json({
             success: true,
             message: "File deleted successfully",
             filename,

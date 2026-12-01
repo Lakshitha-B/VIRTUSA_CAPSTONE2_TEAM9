@@ -1,5 +1,5 @@
 
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import "../styles/fileUpload.css";
 
 const ALLOWED_TYPES = {
