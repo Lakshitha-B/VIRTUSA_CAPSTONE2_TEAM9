@@ -1,4 +1,3 @@
-/* ─── Global Base Styles ───────────────────────────────────────────────────── */
 
 *,
 *::before,
@@ -6,15 +5,46 @@
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #ffd928;
+}
+
 body {
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #f4f5f9;
-  color: #1e293b;
+  font-family: "Arial", "Helvetica Neue", sans-serif;
+  background: #ffd928;
+  color: #111111;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
 button {
-  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px dashed #9270f5;
+  outline-offset: 4px;
+}
+
+::selection {
+  color: #111111;
+  background: #ff5790;
+}
+
+#root {
+  min-height: 100vh;
 }
