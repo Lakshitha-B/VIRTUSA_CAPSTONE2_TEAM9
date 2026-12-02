@@ -8,6 +8,7 @@ export const generalLimiter = rateLimit({
     legacyHeaders: false,
     message: {
         success: false,
+        message: "Too many requests. Please try again later.",
         error: {
             code: 429,
             type: "RATE_LIMIT_EXCEEDED",
@@ -24,6 +25,7 @@ export const uploadLimiter = rateLimit({
     legacyHeaders: false,
     message: {
         success: false,
+        message: "Upload limit exceeded. You can upload up to 25 files every 15 minutes. Please try again later.",
         error: {
             code: 429,
             type: "UPLOAD_LIMIT_EXCEEDED",

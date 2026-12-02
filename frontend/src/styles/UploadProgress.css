@@ -1,0 +1,177 @@
+/* ─── UploadProgress Component Styles ───────────────────────────────────────── */
+
+.upload-progress-card {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  text-align: left;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.upload-progress--uploading {
+  border-color: #93c5fd;
+  background-color: #eff6ff;
+}
+
+.upload-progress--completed {
+  border-color: #86efac;
+  background-color: #f0fdf4;
+}
+
+.upload-progress--failed,
+.upload-progress--interrupted {
+  border-color: #fca5a5;
+  background-color: #fef2f2;
+}
+
+.upload-progress__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.upload-progress__file-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.upload-progress__filename {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.upload-progress__filesize {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.upload-progress__percentage {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #1e293b;
+  flex-shrink: 0;
+}
+
+/* Progress Bar Track & Fill */
+.progress-bar {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+}
+
+.progress-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.progress-bar__fill--uploading {
+  background: linear-gradient(90deg, #4f46e5, #6366f1);
+}
+
+.progress-bar__fill--completed {
+  background-color: #22c55e;
+}
+
+.progress-bar__fill--failed,
+.progress-bar__fill--interrupted {
+  background-color: #ef4444;
+}
+
+/* Footer: Status Text & Action Buttons */
+.upload-progress__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.upload-progress__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status--uploading {
+  color: #1d4ed8;
+}
+
+.status--completed {
+  color: #15803d;
+}
+
+.status--failed,
+.status--interrupted {
+  color: #b91c1c;
+}
+
+.upload-progress__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.progress-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: none;
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.progress-btn--cancel {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.progress-btn--cancel:hover {
+  background-color: #cbd5e1;
+}
+
+.progress-btn--retry {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.progress-btn--retry:hover {
+  background-color: #b91c1c;
+}
+
+/* Loading Spinner */
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #bfdbfe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .upload-progress__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

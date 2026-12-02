@@ -1,0 +1,215 @@
+/* ─── FileUpload Component Styles ───────────────────────────────────────────── */
+
+.upload-page {
+  min-height: calc(100vh - 64px);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #f4f5f9;
+  padding: 36px 20px;
+  box-sizing: border-box;
+}
+
+.upload-container {
+  width: 100%;
+  max-width: 680px;
+  padding: 35px;
+  background-color: #ffffff;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
+}
+
+.upload-container h1 {
+  color: #172554;
+  font-size: 32px;
+  margin: 0 0 10px;
+  font-weight: 700;
+}
+
+.upload-container > p {
+  color: #64748b;
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Drag and Drop Area */
+.drop-area {
+  margin-top: 24px;
+  padding: 38px 20px;
+  border: 2px dashed #8b7cf6;
+  border-radius: 12px;
+  background-color: #faf9ff;
+  text-align: center;
+  transition: 0.25s ease;
+}
+
+.drop-area:hover,
+.drop-area--active {
+  background-color: #eef2ff;
+  border-color: #4f46e5;
+}
+
+.upload-icon {
+  font-size: 46px;
+  margin-bottom: 12px;
+}
+
+.drop-area h3 {
+  color: #1e293b;
+  margin: 0 0 8px;
+}
+
+.drop-area p {
+  color: #64748b;
+  margin: 4px 0;
+}
+
+/* Browse Button */
+.browse-button {
+  background-color: #6254d9;
+  color: #ffffff;
+  padding: 11px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 12px 0;
+  transition: background-color 0.2s ease;
+}
+
+.browse-button:hover:not(:disabled) {
+  background-color: #4f42c4;
+}
+
+.browse-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.file-info {
+  font-size: 13px;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+/* Selected File List */
+.file-list {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.file-list h3 {
+  color: #1e293b;
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  background-color: #f8fafc;
+  padding: 11px 14px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+}
+
+.file-item__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+
+.file-item__name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+.file-item__size {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.remove-button {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.remove-button:hover:not(:disabled) {
+  background-color: #fee2e2;
+}
+
+.remove-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Upload Button */
+.upload-button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.upload-button:hover:not(:disabled) {
+  background-color: #15803d;
+}
+
+.upload-button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .upload-page {
+    padding: 16px 12px;
+  }
+
+  .upload-container {
+    padding: 22px 16px;
+  }
+
+  .upload-container h1 {
+    font-size: 24px;
+  }
+
+  .drop-area {
+    padding: 28px 12px;
+  }
+
+  .drop-area h3 {
+    font-size: 16px;
+  }
+}

@@ -1,4 +1,3 @@
-
 import path from "node:path";
 import { fileTypeFromBuffer } from "file-type";
 
@@ -6,75 +5,114 @@ import {
   allowedTypes,
   MAX_FILE_SIZE,
   MAX_FILES,
-} from "../config/UploadConfig.js";
+} from "../config/uploadConfig.js";
 
-const normalizeExtension = (extension) =>
-  extension === ".jpeg" ? ".jpg" : extension;
-
-const createError = (message) => {
+const createError = (message, statusCode = 400) => {
   const error = new Error(message);
-  error.statusCode = 400;
+  error.statusCode = statusCode;
   return error;
 };
 
-const detectFileType = async (buffer) => {
-  // PDF signature
-  if (buffer.subarray(0, 5).toString("ascii") === "%PDF-") {
-    return { ext: "pdf", mime: "application/pdf" };
+const isPlainTextBuffer = (buffer) => {
+  if (buffer.includes(0x00)) return false;
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const verifyFileSignature = async (extension, buffer) => {
+  // Plain text formats (.txt, .csv) have no binary magic bytes
+  if (extension === ".txt" || extension === ".csv") {
+    const detectedBinary = await fileTypeFromBuffer(buffer);
+    if (detectedBinary) {
+      return false;
+    }
+    return isPlainTextBuffer(buffer);
   }
 
-  // JPEG and PNG signature detection
-  return await fileTypeFromBuffer(buffer);
+  // PDF signature
+  if (extension === ".pdf") {
+    if (buffer.subarray(0, 5).toString("ascii") === "%PDF-") {
+      return true;
+    }
+    const detected = await fileTypeFromBuffer(buffer);
+    return detected?.ext === "pdf";
+  }
+
+  const detected = await fileTypeFromBuffer(buffer);
+  if (!detected) return false;
+
+  // Legacy Office (.doc, .ppt) uses OLE2 Compound File Binary (cfb)
+  if (extension === ".doc" || extension === ".ppt") {
+    return (
+      detected.ext === "cfb" ||
+      detected.ext === extension.slice(1)
+    );
+  }
+
+  // Modern Office Open XML (.docx, .pptx) uses ZIP container
+  if (extension === ".docx") {
+    return detected.ext === "docx" || detected.ext === "zip";
+  }
+
+  if (extension === ".pptx") {
+    return detected.ext === "pptx" || detected.ext === "zip";
+  }
+
+  return false;
 };
 
 const validationMiddleware = async (req, res, next) => {
   try {
-    const files = req.files || (req.file ? [req.file] : []);
+    const files = Array.isArray(req.files)
+      ? req.files
+      : req.file
+        ? [req.file]
+        : [];
 
     if (files.length === 0) {
-      throw createError("No files were uploaded.");
+      throw createError("No files were uploaded.", 400);
     }
 
     if (files.length > MAX_FILES) {
-      throw createError(`Maximum ${MAX_FILES} files are allowed.`);
+      throw createError(`Maximum ${MAX_FILES} files are allowed.`, 400);
     }
 
     // Validate all files before continuing.
     for (const file of files) {
       if (!file.buffer || file.size === 0) {
-        throw createError(`${file.originalname}: Empty or invalid file.`);
+        throw createError(`${file.originalname}: Empty or corrupted file.`, 400);
       }
 
       if (file.size > MAX_FILE_SIZE) {
-        throw createError(`${file.originalname}: File exceeds 5 MB.`);
+        throw createError(
+          `${file.originalname}: File size exceeds 5 MB limit.`,
+          413
+        );
       }
 
       const extension = path.extname(file.originalname).toLowerCase();
-      const expectedMime = allowedTypes[extension];
+      const expectedMimeTypes = allowedTypes[extension];
 
-      if (!expectedMime) {
-        throw createError(`${file.originalname}: Unsupported extension.`);
-      }
-
-      if (file.mimetype !== expectedMime) {
-        throw createError(`${file.originalname}: MIME type mismatch.`);
-      }
-
-      const detectedType = await detectFileType(file.buffer);
-
-      if (!detectedType) {
-        throw createError(`${file.originalname}: Invalid file signature.`);
-      }
-
-      const actualExtension = `.${detectedType.ext}`;
-
-      if (
-        normalizeExtension(actualExtension) !==
-          normalizeExtension(extension) ||
-        detectedType.mime !== expectedMime
-      ) {
+      if (!expectedMimeTypes) {
         throw createError(
-          `${file.originalname}: File content does not match its extension.`
+          `${file.originalname}: Unsupported file extension. Allowed: PDF, DOC, DOCX, PPT, PPTX, TXT, CSV.`,
+          415
+        );
+      }
+
+      if (file.mimetype && !expectedMimeTypes.includes(file.mimetype)) {
+        throw createError(`${file.originalname}: MIME type mismatch.`, 415);
+      }
+
+      const isSignatureValid = await verifyFileSignature(extension, file.buffer);
+      if (!isSignatureValid) {
+        throw createError(
+          `${file.originalname}: File content does not match its extension or is corrupted.`,
+          415
         );
       }
     }

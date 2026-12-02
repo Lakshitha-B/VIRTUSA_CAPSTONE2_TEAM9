@@ -18,10 +18,15 @@ export const errorHandler = (err, req, res, next) => {
         statusCode = 403;
     }
 
-    // Handle Multer file errors (will be used in upload module)
+    // Handle Multer file errors
     if (err.code === "LIMIT_FILE_SIZE") {
         statusCode = 413;
-        err.message = "File is too large. Maximum allowed size exceeded.";
+        err.message = "File size exceeds 5 MB limit.";
+    }
+
+    if (err.code === "LIMIT_FILE_COUNT") {
+        statusCode = 400;
+        err.message = "Maximum number of files per upload exceeded.";
     }
 
     if (err.code === "LIMIT_UNEXPECTED_FILE") {
@@ -35,13 +40,16 @@ export const errorHandler = (err, req, res, next) => {
         err.message = "Invalid JSON in request body.";
     }
 
-    // Consistent JSON error response format
+    const message = err.message || "An unexpected server error occurred.";
+
+    // Consistent JSON error response format (includes top-level message and structured error)
     res.status(statusCode).json({
         success: false,
+        message,
         error: {
             code: statusCode,
             type: getErrorType(statusCode),
-            message: err.message || "An unexpected server error occurred.",
+            message,
             ...(process.env.NODE_ENV === "development" && { stack: err.stack })
         }
     });

@@ -10,6 +10,8 @@ const UPLOADS_DIR = path.join(__dirname, "..", "uploads");
 
 const allowedTypes = {
     ".pdf": "application/pdf",
+    ".txt": "text/plain; charset=utf-8",
+    ".csv": "text/csv; charset=utf-8",
     ".png": "image/png",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "../styles/Notification.css";
 
 /**
@@ -6,35 +6,35 @@ import "../styles/Notification.css";
  * Reusable success / error / warning / info toast notification.
  *
  * Props:
- *   type        — "success" | "error" | "warning" | "info"
- *   message     — string message to display
- *   duration    — auto-dismiss after ms (default 4000ms, 0 = never)
- *   onClose     — callback when closed
+ *   type     — "success" | "error" | "warning" | "info"
+ *   message  — string message to display
+ *   duration — auto-dismiss after ms (default 4000ms, 0 = never)
+ *   onClose  — callback when closed
  */
 const Notification = ({ type = "success", message, duration = 4000, onClose }) => {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (!message) return;
-    setVisible(true);
-    if (duration > 0) {
-      const timer = setTimeout(() => handleClose(), duration);
-      return () => clearTimeout(timer);
-    }
-  }, [message, duration]);
+  const [dismissedMessage, setDismissedMessage] = useState(null);
 
   const handleClose = () => {
-    setVisible(false);
+    setDismissedMessage(message);
     if (onClose) onClose();
   };
 
-  if (!message || !visible) return null;
+  useEffect(() => {
+    if (!message || duration <= 0) return;
+    const timer = setTimeout(() => {
+      setDismissedMessage(message);
+      if (onClose) onClose();
+    }, duration);
+    return () => clearTimeout(timer);
+  }, [message, duration, onClose]);
+
+  if (!message || dismissedMessage === message) return null;
 
   const icons = {
     success: "✅",
     error: "❌",
     warning: "⚠️",
-    info: "ℹ️"
+    info: "ℹ️",
   };
 
   return (
@@ -42,6 +42,7 @@ const Notification = ({ type = "success", message, duration = 4000, onClose }) =
       <span className="notification__icon">{icons[type]}</span>
       <span className="notification__message">{message}</span>
       <button
+        type="button"
         className="notification__close"
         onClick={handleClose}
         aria-label="Close notification"
